@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CadeauP — Des surprises à découvrir</title>
+<meta name="theme-color" content="#7c3aed">
+<style>
+:root{--ink:#241b35;--muted:#756b83;--purple:#7650c9;--pink:#f5d9e8;--paper:#fff;--bg:#faf7ff;--line:#eadff5;--green:#23845b;--red:#b64055}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8fc,#f4efff);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:26px 18px 18px;text-align:center}header .logo{font-size:38px}h1{margin:4px 0;font-size:clamp(28px,5vw,42px)}header p{margin:4px;color:var(--muted)}
+main{width:min(920px,calc(100% - 28px));margin:0 auto 60px}.panel{background:#ffffffeb;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 40px #4c28700d;margin:16px 0}
+h2{margin:0 0 14px;font-size:23px}.hint{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+label{display:block;font-weight:650;margin:13px 0 6px}input,textarea{width:100%;border:1px solid #d9cce8;border-radius:12px;padding:12px 13px;font:inherit;background:white;color:var(--ink)}textarea{min-height:110px;resize:vertical}
+button,.button{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--purple);color:white;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.secondary{background:#f0eafa;color:#52358e}button.danger{background:#fff0f2;color:var(--red)}button.green{background:var(--green)}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.gift-editor,.gift-card{border:1px solid var(--line);border-radius:17px;padding:16px;background:#fff;margin:12px 0}.gift-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.gift-head strong{font-size:18px}.status{font-size:12px;font-weight:750;border-radius:99px;padding:5px 9px;background:#f0eafa;color:#62439b}.status.on{background:#e5f6ed;color:#19734c}.status.off{background:#fff0f2;color:#a33b50}
+.hidden{display:none!important}.notice{padding:12px 14px;border-radius:12px;background:#f3edff;color:#503b7b;margin:12px 0}.error{background:#fff0f2;color:#9b3047}.success{background:#e8f7ef;color:#176b46}.share{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.share input{flex:1;min-width:190px}.gift-open{width:100%;justify-content:space-between;background:#fff7fc;color:#52358e;border:1px solid var(--line);margin-top:8px;text-align:left}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 20px 35px}.small{font-size:13px;color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="logo">🎁</div><h1>CadeauP</h1><p>Des petits cadeaux, de grandes surprises.</p></header>
+<main>
+<section id="loading" class="panel">Chargement de CadeauP…</section>
+
+<section id="creator" class="panel hidden">
+  <h2>✨ Créer une collection de cadeaux</h2>
+  <p class="hint">Prépare une collection pour un parent. Tu pourras ensuite lui envoyer son lien personnel.</p>
+  <div class="grid">
+    <div><label for="recipient">Pour qui est cette collection ?</label><input id="recipient" maxlength="40" placeholder="Ex. MAMAN"></div>
+    <div><label for="collectionTitle">Titre de la collection</label><input id="collectionTitle" maxlength="90" placeholder="Ex. Quelques mots pour toi"></div>
+  </div>
+  <label for="collectionDescription">Description</label><textarea id="collectionDescription" maxlength="500" placeholder="Écris une petite description…"></textarea>
+  <div class="topline" style="margin-top:22px"><h2 style="margin:0">🎀 Les cadeaux <span id="count" class="small">(0/10)</span></h2><button id="addGift" class="secondary" type="button">＋ Ajouter un cadeau</button></div>
+  <div id="giftEditors"></div>
+  <div class="actions"><button id="finish" type="button">Terminer et créer mon lien</button></div>
+  <div id="creatorMessage" class="notice hidden"></div>
+</section>
+
+<section id="dashboard" class="panel hidden">
+  <div class="topline"><div><h2>🎁 Ta collection</h2><p class="hint">Tu es dans ton espace de création. Tes parents ne verront pas cette page.</p></div><button id="newCollection" class="secondary">＋ Nouvelle collection</button></div>
+  <div id="dashboardInfo"></div>
+  <h2 style="margin-top:24px">Ton lien à partager</h2>
+  <div class="share"><input id="shareUrl" readonly><button id="copyLink">Copier le lien</button></div>
+  <p class="hint">Garde ce lien privé : toute personne qui le possède peut voir les cadeaux que tu as activés.</p>
+  <div class="topline" style="margin-top:24px"><h2 style="margin:0">Tes cadeaux</h2><button id="addGiftDashboard" class="secondary">＋ Ajouter</button></div>
+  <div id="dashboardGifts"></div>
+  <div class="actions"><button id="doneDashboard" class="green">J'ai terminé</button></div>
+  <div id="dashboardMessage" class="notice hidden"></div>
+</section>
+
+<section id="parent" class="panel hidden">
+  <div style="text-align:center"><div style="font-size:48px">💝</div><h2 id="parentTitle">Une surprise pour toi</h2><p id="parentDescription" class="hint"></p></div>
+  <div id="parentGifts"></div>
+  <p class="small" style="text-align:center;margin-top:20px">Les surprises apparaissent ici lorsque la personne qui les a préparées les active. ❤️</p>
+  <div id="parentMessage" class="notice hidden"></div>
+</section>
+
+<section id="fatal" class="panel hidden"><h2>Oups !</h2><p id="fatalText"></p></section>
+</main>
+<footer>Fait avec ❤️ grâce à CadeauP</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCff3K4bvl3N0cMpaAR4IQy4dSZk-E7Fo",
+  authDomain: "cadeaup-9940c.firebaseapp.com",
+  projectId: "cadeaup-9940c",
+  storageBucket: "cadeaup-9940c.firebasestorage.app",
+  messagingSenderId: "127124069073",
+  appId: "1:127124069073:web:ddb677522f2df19dfc43f0"
+};
+
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null, draft=[], activeBox=null, unsubParent=null;
+const params=new URLSearchParams(location.search);
+const openId=params.get("open"), editId=params.get("edit");
+function show(id){["loading","creator","dashboard","parent","fatal"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function msg(id,text,kind="notice"){const el=$(id);el.textContent=text;el.className="notice "+kind}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeEditor(g={title:"",description:"",text:""}) {
+ const wrap=document.createElement("div");wrap.className="gift-editor";
+ wrap.innerHTML=`<div class="gift-head"><strong>🎁 Cadeau ${draft.length+1}</strong><button class="danger remove" type="button">Supprimer</button></div>
+ <label>Titre du cadeau</label><input class="gt" maxlength="90" placeholder="Ex. Un petit mot pour toi" value="${esc(g.title)}">
+ <label>Description</label><textarea class="gd" maxlength="300" placeholder="Une petite phrase pour présenter le cadeau…">${esc(g.description)}</textarea>
+ <label>Texte à découvrir</label><textarea class="gx" maxlength="5000" placeholder="Écris ici ton message secret…">${esc(g.text)}</textarea>`;
+ wrap.querySelector(".remove").onclick=()=>{wrap.remove();refreshCount()};
+ $("giftEditors").append(wrap);refreshCount();
+}
+function readEditors(){return [...$("giftEditors").children].map(el=>({title:el.querySelector(".gt").value.trim(),description:el.querySelector(".gd").value.trim(),text:el.querySelector(".gx").value.trim()}))}
+function refreshCount(){const n=$("giftEditors").children.length;$("count").textContent=`(${n}/10)`;$("addGift").disabled=n>=10}
+function newDraft(){draft=[];$("giftEditors").innerHTML="";$("recipient").value="";$("collectionTitle").value="";$("collectionDescription").value="";makeEditor();show("creator")}
+$("addGift").onclick=()=>{if($("giftEditors").children.length<10)makeEditor()};
+$("newCollection").onclick=()=>newDraft();
+$("addGiftDashboard").onclick=async()=>{if(!activeBox)return;const snap=await getDocs(collection(db,"boxes",activeBox.id,"privateGifts"));if(snap.size>=10){msg("dashboardMessage","Tu as déjà atteint la limite de 10 cadeaux.","error");return}const data={title:"Nouveau cadeau",description:"",text:"Écris ton texte ici…",order:snap.size,createdAt:Date.now()};const ref=await addDoc(collection(db,"boxes",activeBox.id,"privateGifts"),data);await renderDashboard();};
+$("finish").onclick=async()=>{
+ const recipient=$("recipient").value.trim(),title=$("collectionTitle").value.trim(),description=$("collectionDescription").value.trim(),gifts=readEditors();
+ if(!recipient||!title){msg("creatorMessage","Ajoute au moins le prénom du destinataire et un titre.","error");return}
+ if(gifts.length<1||gifts.length>10||gifts.some(g=>!g.title||!g.text)){msg("creatorMessage","Chaque cadeau doit avoir un titre et un texte. Tu peux en créer de 1 à 10.","error");return}
+ $("finish").disabled=true;
+ try{
+  const boxRef=doc(collection(db,"boxes"));
+  const box={ownerUid:currentUser.uid,recipient,title,description,createdAt:Date.now()};
+  await setDoc(boxRef,box);
+  for(let i=0;i<gifts.length;i++)await setDoc(doc(db,"boxes",boxRef.id,"privateGifts",String(i+1).padStart(2,"0")),{...gifts[i],order:i,createdAt:Date.now()});
+  activeBox={id:boxRef.id,...box};localStorage.setItem("cadeaup_last_box",boxRef.id);
+  await renderDashboard();
+ }catch(e){msg("creatorMessage","Impossible d'enregistrer : "+e.message,"error")}
+ $("finish").disabled=false;
+};
+$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("shareUrl").value);msg("dashboardMessage","Lien copié ! Tu peux l'envoyer à ton parent.","success")}catch{ $("shareUrl").select();msg("dashboardMessage","Sélectionne le lien et copie-le.","notice")}};
+$("doneDashboard").onclick=()=>msg("dashboardMessage","C'est prêt ! Envoie le lien à ton parent. Tu pourras revenir modifier les cadeaux depuis cet appareil.","success");
+
+async function renderDashboard(){
+ const boxSnap=await getDoc(doc(db,"boxes",activeBox.id));if(!boxSnap.exists())throw Error("Collection introuvable");
+ activeBox={id:boxSnap.id,...boxSnap.data()};
+ $("dashboardInfo").innerHTML=`<h3>${esc(activeBox.title)} — ${esc(activeBox.recipient)}</h3><p>${esc(activeBox.description)}</p>`;
+ $("shareUrl").value=location.origin+location.pathname+"?open="+activeBox.id;
+ const snap=await getDocs(query(collection(db,"boxes",activeBox.id,"privateGifts"),orderBy("order")));
+ const revealed=await getDocs(collection(db,"boxes",activeBox.id,"revealed"));
+ const revealedIds=new Set(revealed.docs.map(d=>d.id));
+ $("dashboardGifts").innerHTML="";
+ snap.forEach(s=>{
+  const g=s.data(),on=revealedIds.has(s.id),el=document.createElement("div");el.className="gift-card";
+  el.innerHTML=`<div class="gift-head"><strong>🎁 ${esc(g.title)}</strong><span class="status ${on?"on":"off"}">${on?"Activé":"Masqué"}</span></div><p class="hint">${esc(g.description||"")}</p><div class="actions"><button class="${on?"danger":"green"} toggle">${on?"Désactiver":"Activer"}</button><button class="secondary edit">Modifier</button></div>`;
+  el.querySelector(".toggle").onclick=async()=>{
+   if(on)await deleteDoc(doc(db,"boxes",activeBox.id,"revealed",s.id));
+   else await setDoc(doc(db,"boxes",activeBox.id,"revealed",s.id),{title:g.title,description:g.description,text:g.text,order:g.order,activatedAt:Date.now()});
+   await renderDashboard();
+  };
+  el.querySelector(".edit").onclick=()=>editGift(s.id,g);
+  $("dashboardGifts").append(el);
+ });
+ show("dashboard");
+}
+async function editGift(id,g){
+ const title=prompt("Titre du cadeau :",g.title);if(title===null)return;
+ const description=prompt("Description :",g.description||"");if(description===null)return;
+ const text=prompt("Texte secret :",g.text);if(text===null)return;
+ if(!title.trim()||!text.trim()){msg("dashboardMessage","Le titre et le texte sont obligatoires.","error");return}
+ await updateDoc(doc(db,"boxes",activeBox.id,"privateGifts",id),{title:title.trim(),description:description.trim(),text:text.trim()});
+ const pubRef=doc(db,"boxes",activeBox.id,"revealed",id),pub=await getDoc(pubRef);
+ if(pub.exists())await updateDoc(pubRef,{title:title.trim(),description:description.trim(),text:text.trim()});
+ await renderDashboard();
+}
+async function renderParent(){
+ const ref=doc(db,"boxes",openId),snap=await getDoc(ref);
+ if(!snap.exists())throw Error("Ce lien ne correspond à aucune collection.");
+ const box=snap.data();$("parentTitle").textContent=box.title+" — pour "+box.recipient;$("parentDescription").textContent=box.description||"";
+ show("parent");
+ const render=qs=>{const el=$("parentGifts");el.innerHTML="";if(qs.empty){el.innerHTML="<p class='hint' style='text-align:center'>Aucun cadeau n'est encore activé. Reviens découvrir les surprises plus tard ! 🎁</p>";return}
+ qs.docs.sort((a,b)=>(a.data().order||0)-(b.data().order||0)).forEach(d=>{
+  const g=d.data(),card=document.createElement("div");card.className="gift-card";
+  card.innerHTML=`<button class="gift-open" type="button"><span>🎁 ${esc(g.title)}</span><span>Ouvrir ↓</span></button><div class="gift-content hidden"><p class="hint">${esc(g.description||"")}</p><p style="white-space:pre-wrap">${esc(g.text)}</p></div>`;
+  card.querySelector("button").onclick=()=>{const c=card.querySelector(".gift-content");c.classList.toggle("hidden");card.querySelector("button span:last-child").textContent=c.classList.contains("hidden")?"Ouvrir ↓":"Refermer ↑"};
+  el.append(card);
+ })}
+ unsubParent=onSnapshot(query(collection(db,"boxes",openId,"revealed"),orderBy("order")),render,e=>msg("parentMessage","Erreur de chargement : "+e.message,"error"));
+}
+async function boot(){
+ try{
+  await signInAnonymously(auth);
+  onAuthStateChanged(auth,async user=>{
+   if(!user)return;currentUser=user;
+   try{
+    if(openId){await renderParent();return}
+    if(editId){
+      const s=await getDoc(doc(db,"boxes",editId));
+      if(s.exists()&&s.data().ownerUid===user.uid){activeBox={id:s.id,...s.data()};await renderDashboard();return}
+      throw Error("Cet espace de création n'est pas accessible depuis cet appareil. Utilise l'appareil où tu as créé la collection.");
+    }
+    const last=localStorage.getItem("cadeaup_last_box");
+    if(last){const s=await getDoc(doc(db,"boxes",last));if(s.exists()&&s.data().ownerUid===user.uid){activeBox={id:s.id,...s.data()};await renderDashboard();return}}
+    newDraft();
+   }catch(e){show("fatal");$("fatalText").textContent=e.message}
+  });
+ }catch(e){show("fatal");$("fatalText").textContent="Firebase n'a pas pu démarrer : "+e.message}
+}
+boot();
+window.addEventListener("beforeunload",()=>{if(unsubParent)unsubParent()});
+</script>
+</body></html>
