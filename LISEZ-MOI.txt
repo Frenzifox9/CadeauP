@@ -1,0 +1,33 @@
+# CadeauP
+
+## Installation
+
+1. Dans Firebase Console, ouvre le projet `cadeaup-9940c`.
+2. Active **Authentication > Sign-in method > Anonymous**.
+3. Crée une base **Cloud Firestore** si ce n'est pas déjà fait.
+4. Dans Firestore > Rules, colle le contenu du fichier `firestore.rules`, puis clique sur Publier.
+5. Héberge `index.html` sur un hébergement HTTPS statique (par exemple Firebase Hosting ou GitHub Pages).
+6. Ouvre le site : tu peux créer une collection et partager le lien `?open=...` généré.
+
+## Fonctionnement
+
+- Le créateur est connecté anonymement par Firebase Authentication.
+- Les textes complets restent dans `privateGifts`, accessibles uniquement au compte créateur.
+- Quand le créateur active un cadeau, son contenu est copié dans `revealed`.
+- Le lien parent ne lit que `revealed`, donc les textes non activés ne sont pas transmis à la page parent.
+- Jusqu'à 10 cadeaux par collection dans l'interface.
+
+## Important : limite de l'accès anonyme
+
+Le compte anonyme Firebase est conservé dans le navigateur qui a créé la collection. Si tu effaces les données du navigateur, changes d'appareil ou perds cette session, tu risques de ne plus pouvoir modifier cette collection. Pour cette première version, conserve le même navigateur et ne supprime pas ses données.
+
+Le lien parent fonctionne sans compte. Toute personne possédant ce lien peut voir les cadeaux activés : partage-le uniquement avec le destinataire.
+
+La clé `apiKey` Firebase présente dans le fichier de configuration web est une clé publique d'identification du projet, pas un mot de passe. La sécurité dépend notamment des règles Firestore ci-dessus.
+
+## Limites de cette première version
+
+- Les cadeaux sont activés/désactivés manuellement depuis le tableau de bord.
+- Les titres et textes peuvent être modifiés depuis le tableau de bord.
+- La création d'un nouveau lien par collection est automatique.
+- Pour une vraie récupération d'accès ou une gestion depuis plusieurs appareils, il faudra ajouter une méthode d'administration sécurisée.
